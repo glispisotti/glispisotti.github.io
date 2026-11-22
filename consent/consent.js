@@ -75,12 +75,6 @@
     const CONFIG_VERSION =
         CONFIG.version || 1;
 
-
-    const ACTIVE_SERVICES =
-        Array.isArray(CONFIG.services)
-            ? CONFIG.services
-            : [];
-
     const SUPABASE_GAME_KEY =
         CONFIG.supabaseStorageKey || null;
 
