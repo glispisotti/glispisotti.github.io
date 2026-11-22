@@ -32,8 +32,9 @@ consent:
 
   # Servizi utilizzati dal sito
   services:
-    analytics: true
-    youtube: true
-    maps: true
+    analytics: false
+    youtube: false
+    maps: false
     supabase: true
+    cloudflare_analytics: true
   
