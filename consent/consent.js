@@ -78,6 +78,12 @@
     const SUPABASE_GAME_KEY =
         CONFIG.supabaseStorageKey || null;
 
+    const SUPABASE_GAME_PREFIX =
+        CONFIG.supabaseStoragePrefix ||
+        (SUPABASE_GAME_KEY && SUPABASE_GAME_KEY.includes(".")
+            ? SUPABASE_GAME_KEY.split(".")[0] + "."
+            : null);
+
     const ACTIVE_SERVICES =
         Array.isArray(CONFIG.services)
             ? CONFIG.services
@@ -186,6 +192,8 @@
                     STORAGE_KEY
                 );
 
+                clearSupabaseGameStorage();
+
                 return {};
 
             }
@@ -232,6 +240,17 @@
             STORAGE_KEY,
             JSON.stringify(consent)
         );
+
+
+        /*
+           Se Supabase non è autorizzato (es. revocato
+           dal pannello preferenze o con "Rifiuta tutto"),
+           rimuove subito il codice partita dal localStorage.
+        */
+
+        if (consent.supabase !== true) {
+            clearSupabaseGameStorage();
+        }
 
     }
 
@@ -477,6 +496,14 @@
             localStorage.removeItem(
                 SUPABASE_GAME_KEY
             );
+        }
+
+        if (SUPABASE_GAME_PREFIX) {
+            Object.keys(localStorage).forEach(function (key) {
+                if (key.startsWith(SUPABASE_GAME_PREFIX)) {
+                    localStorage.removeItem(key);
+                }
+            });
         }
 
     }
