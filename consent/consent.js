@@ -39,6 +39,12 @@
             name: "Brevo",
             category: "external",
             description: "Modulo di iscrizione alla newsletter"
+        },
+
+        supabase: {
+            name: "Supabase (Salvataggio partita)",
+            category: "functional",
+            description: "Memorizzazione nel browser del codice alfanumerico per il recupero dei progressi"
         }
 
     };
@@ -74,6 +80,17 @@
         Array.isArray(CONFIG.services)
             ? CONFIG.services
             : [];
+
+    const SUPABASE_GAME_KEY =
+        CONFIG.supabaseStorageKey || null;
+
+    const ACTIVE_SERVICES =
+        Array.isArray(CONFIG.services)
+            ? CONFIG.services
+            : [];
+
+    const PRIVACY_URL =
+        CONFIG.privacyUrl || "/privacy.html";
 
 
     /* =====================================================
@@ -281,12 +298,192 @@
         return ACTIVE_SERVICES.some(
             function (service) {
 
+                const serviceInfo =
+                    SERVICES[service];
+
+                if (
+                    serviceInfo &&
+                    serviceInfo.category === "functional"
+                ) {
+                    return false;
+                }
+
                 return (
                     getServiceConsent(service) === null
                 );
 
             }
         );
+
+    }
+
+    /* =====================================================
+       SUPABASE (SALVATAGGIO PARTITA)
+    ===================================================== */
+
+    function handleSupabaseSave(options) {
+
+        const settings =
+            options || {};
+
+        const container =
+            settings.container || null;
+
+        const gameCode =
+            settings.code || "";
+
+        const onSave =
+            typeof settings.onSave === "function"
+                ? settings.onSave
+                : function () {};
+
+        const onSkip =
+            typeof settings.onSkip === "function"
+                ? settings.onSkip
+                : function () {};
+
+        const currentStatus =
+            getServiceConsent("supabase");
+
+        /*
+           Già autorizzato in precedenza:
+           salva subito senza richiedere.
+        */
+
+        if (currentStatus === true) {
+
+            if (SUPABASE_GAME_KEY && gameCode) {
+                localStorage.setItem(
+                    SUPABASE_GAME_KEY,
+                    gameCode
+                );
+            }
+
+            onSave(gameCode);
+            return;
+
+        }
+
+        /*
+           Già rifiutato in precedenza:
+           non salva e non richiede per 6 mesi.
+        */
+
+        if (currentStatus === false) {
+
+            clearSupabaseGameStorage();
+            onSkip(gameCode);
+            return;
+
+        }
+
+        /*
+           Prima scelta (o scelta scaduta dopo 6 mesi):
+           mostra il riquadro informativo.
+        */
+
+        if (!container) {
+            console.warn(
+                "Spisotti Consent: contenitore Supabase non trovato."
+            );
+            return;
+        }
+
+        container.innerHTML = `
+
+            <div class="spisotti-consent-placeholder">
+
+                <p>
+                    Alla generazione del personaggio viene creato un codice
+                    alfanumerico (oppure puoi sceglierlo tu secondo le
+                    modalità indicate sul sito) per recuperare i progressi
+                    salvati su <strong>Supabase</strong>.
+                </p>
+
+                <p>
+                    Puoi annotarti il codice e impedire il salvataggio nel
+                    <code>localStorage</code> del browser: il recupero della
+                    partita funzionerà comunque inserendo il codice manualmente.
+                    Se scegli di non salvarlo, la scelta resterà definitiva
+                    per i <strong>6 mesi successivi</strong>.
+                </p>
+
+                <div class="spisotti-consent-warning">
+                    <strong>Attenzione:</strong> non essendoci raccolta di dati
+                    personali, <strong>se perdi il codice l'account non sarà
+                    in alcun modo recuperabile</strong>.
+                </div>
+
+                <div class="spisotti-consent-placeholder-actions">
+
+                    <button
+                        type="button"
+                        class="spisotti-consent-content-button
+                               spisotti-consent-supabase-allow">
+
+                        Salva codice nel browser
+
+                    </button>
+
+                    <button
+                        type="button"
+                        class="spisotti-consent-button
+                               spisotti-consent-button-secondary
+                               spisotti-consent-supabase-reject">
+
+                        Non salvare (me lo segno)
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        `;
+
+        container
+            .querySelector(".spisotti-consent-supabase-allow")
+            .addEventListener("click", function () {
+
+                setConsent("supabase", true);
+
+                if (SUPABASE_GAME_KEY && gameCode) {
+                    localStorage.setItem(
+                        SUPABASE_GAME_KEY,
+                        gameCode
+                    );
+                }
+
+                container.innerHTML = "";
+                onSave(gameCode);
+
+            });
+
+        container
+            .querySelector(".spisotti-consent-supabase-reject")
+            .addEventListener("click", function () {
+
+                setConsent("supabase", false);
+                clearSupabaseGameStorage();
+
+                container.innerHTML = "";
+                onSkip(gameCode);
+
+            });
+
+    }
+
+    /* =====================================================
+       CANCELLA I DATI SU LOCALSTARAGE SE SI TOLGONO I CONSENSI A SUPABASE
+    ===================================================== */    
+
+    function clearSupabaseGameStorage() {
+
+        if (SUPABASE_GAME_KEY) {
+            localStorage.removeItem(
+                SUPABASE_GAME_KEY
+            );
+        }
 
     }
 
@@ -1131,7 +1328,7 @@
                 </p>
 
                 <a
-                    href="/privacy.html"
+                    href="${PRIVACY_URL}"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="spisotti-consent-privacy-link">
@@ -1289,7 +1486,7 @@
 
                     Alcuni contenuti esterni richiedono
                     il tuo consenso prima di essere caricati.
-                    <a href="/privacy.html"
+                    <a href="${PRIVACY_URL}"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="spisotti-consent-privacy-link">
@@ -1561,7 +1758,10 @@
                     true
                 );
 
-            }
+            },
+
+        supabaseSave:
+            handleSupabaseSave,
 
     };
 

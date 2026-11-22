@@ -15,7 +15,9 @@ collections:
 consent:
 
   # Versione del sistema/informativa
-  version: "1.0"
+  version: "2.0"
+
+  supabase_storage_key: "salvataggio_eroe"
 
   # Dati del titolare
   privacy:
@@ -33,3 +35,5 @@ consent:
     analytics: true
     youtube: true
     maps: true
+    supabase: true
+  

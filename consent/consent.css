@@ -590,3 +590,41 @@
     color: inherit;
     text-decoration: underline;
 }
+
+.spisotti-consent-placeholder-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 520px;
+}
+
+.spisotti-consent-warning {
+    width: 100%;
+    max-width: 520px;
+    padding: 10px 14px;
+    background: #ffffff;
+    border: 1px solid #d8d8d8;
+    border-radius: 6px;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: #222222;
+}
+
+@media (max-width: 600px) {
+
+    .spisotti-consent-placeholder {
+        padding: 20px 16px;
+    }
+
+    .spisotti-consent-placeholder-actions {
+        flex-direction: column;
+    }
+
+    .spisotti-consent-placeholder-actions .spisotti-consent-content-button,
+    .spisotti-consent-placeholder-actions .spisotti-consent-button {
+        width: 100%;
+    }
+
+}
