@@ -54,20 +54,6 @@
        CONFIGURAZIONE DEL SITO
     ===================================================== */
 
-    /*
-       Il sito deve dichiarare i servizi utilizzati PRIMA
-       di caricare consent.js.
-
-       Esempio:
-
-       window.SpisottiConsentConfig = {
-           version: 1,
-           services: [
-               "youtube"
-           ]
-       };
-    */
-
     const CONFIG =
         window.SpisottiConsentConfig || {};
 
@@ -116,15 +102,6 @@
                 JSON.parse(saved);
 
 
-            /*
-               Vecchio formato:
-               mancano timestamp o versione.
-
-               Non possiamo sapere quando sia stata
-               effettuata la scelta, quindi viene
-               considerata non più valida.
-            */
-
             if (
                 !consent._timestamp ||
                 consent._version === undefined
@@ -139,10 +116,6 @@
             }
 
 
-            /*
-               La configurazione del sito è cambiata.
-            */
-
             if (
                 consent._version !==
                 CONFIG_VERSION
@@ -156,11 +129,6 @@
 
             }
 
-
-            /*
-               Calcola la scadenza:
-               6 mesi di calendario dalla scelta.
-            */
 
             const consentDate =
                 new Date(
@@ -178,10 +146,6 @@
                 expirationDate.getMonth() + 6
             );
 
-
-            /*
-               Consenso scaduto.
-            */
 
             if (
                 new Date() >=
@@ -252,6 +216,14 @@
             clearSupabaseGameStorage();
         }
 
+
+        window.dispatchEvent(
+            new CustomEvent(
+                "spisotti:consent",
+                { detail: consent }
+            )
+        );
+
     }
 
 
@@ -276,6 +248,18 @@
 
 
     function hasConsent(service) {
+
+        const serviceInfo =
+            SERVICES[service];
+
+        if (
+            serviceInfo &&
+            serviceInfo.category === "functional"
+        ) {
+            return (
+                getServiceConsent(service) !== false
+            );
+        }
 
         return (
             getServiceConsent(service) === true
@@ -330,6 +314,7 @@
 
     }
 
+
     /* =====================================================
        SUPABASE (SALVATAGGIO PARTITA)
     ===================================================== */
@@ -355,15 +340,10 @@
                 ? settings.onSkip
                 : function () {};
 
-        const currentStatus =
-            getServiceConsent("supabase");
+        const enabled =
+            hasConsent("supabase");
 
-        /*
-           Già autorizzato in precedenza:
-           salva subito senza richiedere.
-        */
-
-        if (currentStatus === true) {
+        if (enabled) {
 
             if (SUPABASE_GAME_KEY && gameCode) {
                 localStorage.setItem(
@@ -373,32 +353,15 @@
             }
 
             onSave(gameCode);
-            return;
 
-        }
-
-        /*
-           Già rifiutato in precedenza:
-           non salva e non richiede per 6 mesi.
-        */
-
-        if (currentStatus === false) {
+        } else {
 
             clearSupabaseGameStorage();
             onSkip(gameCode);
-            return;
 
         }
 
-        /*
-           Prima scelta (o scelta scaduta dopo 6 mesi):
-           mostra il riquadro informativo.
-        */
-
         if (!container) {
-            console.warn(
-                "Spisotti Consent: contenitore Supabase non trovato."
-            );
             return;
         }
 
@@ -406,57 +369,45 @@
 
             <div class="spisotti-consent-placeholder">
 
-                <p>
-                    Alla generazione del personaggio viene creato un codice
-                    alfanumerico (oppure puoi sceglierlo tu secondo le
-                    modalità indicate sul sito) per recuperare i progressi
-                    salvati su <strong>Supabase</strong>.
-                </p>
+                <label class="spisotti-consent-service">
 
-                <p>
-                    Puoi annotarti il codice e impedire il salvataggio nel
-                    <code>localStorage</code> del browser: il recupero della
-                    partita funzionerà comunque inserendo il codice manualmente.
-                    Se scegli di non salvarlo, la scelta resterà definitiva
-                    per i <strong>6 mesi successivi</strong>.
-                </p>
+                    <span class="spisotti-consent-service-text">
 
-                <div class="spisotti-consent-warning">
-                    <strong>Attenzione:</strong> non essendoci raccolta di dati
-                    personali, <strong>se perdi il codice l'account non sarà
-                    in alcun modo recuperabile</strong>.
-                </div>
+                        <strong>
+                            Memorizza il codice nel browser
+                        </strong>
 
-                <div class="spisotti-consent-placeholder-actions">
+                        <span>
+                            Il codice personale è salvato nel
+                            <code>localStorage</code> per recuperare
+                            automaticamente i progressi su
+                            <strong>Supabase</strong>. Togli la spunta
+                            per rimuoverlo dal dispositivo (in tal caso,
+                            se perdi il codice l'account non sarà
+                            recuperabile).
+                        </span>
 
-                    <button
-                        type="button"
-                        class="spisotti-consent-content-button
-                               spisotti-consent-supabase-allow">
+                    </span>
 
-                        Salva codice nel browser
+                    <input
+                        type="checkbox"
+                        class="spisotti-consent-supabase-toggle"
+                        ${enabled ? "checked" : ""}>
 
-                    </button>
-
-                    <button
-                        type="button"
-                        class="spisotti-consent-button
-                               spisotti-consent-button-secondary
-                               spisotti-consent-supabase-reject">
-
-                        Non salvare (me lo segno)
-
-                    </button>
-
-                </div>
+                </label>
 
             </div>
 
         `;
 
-        container
-            .querySelector(".spisotti-consent-supabase-allow")
-            .addEventListener("click", function () {
+        const checkbox =
+            container.querySelector(
+                ".spisotti-consent-supabase-toggle"
+            );
+
+        checkbox.addEventListener("change", function () {
+
+            if (checkbox.checked) {
 
                 setConsent("supabase", true);
 
@@ -467,28 +418,24 @@
                     );
                 }
 
-                container.innerHTML = "";
                 onSave(gameCode);
 
-            });
-
-        container
-            .querySelector(".spisotti-consent-supabase-reject")
-            .addEventListener("click", function () {
+            } else {
 
                 setConsent("supabase", false);
                 clearSupabaseGameStorage();
-
-                container.innerHTML = "";
                 onSkip(gameCode);
 
-            });
+            }
+
+        });
 
     }
 
+
     /* =====================================================
-       CANCELLA I DATI SU LOCALSTARAGE SE SI TOLGONO I CONSENSI A SUPABASE
-    ===================================================== */    
+       CANCELLA I DATI SU LOCALSTORAGE SE SI TOLGONO I CONSENSI A SUPABASE
+    ===================================================== */
 
     function clearSupabaseGameStorage() {
 
@@ -530,10 +477,6 @@
 
         saveConsent(consent);
 
-        /*
-            Attiva subito Brevo se presente
-            nella pagina.
-        */
 
         if (
             ACTIVE_SERVICES.includes("brevo")
@@ -753,7 +696,7 @@
 
 
     /* =====================================================
-    GOOGLE MAPS
+       GOOGLE MAPS
     ===================================================== */
 
     function loadGoogleMaps(
@@ -932,8 +875,9 @@
 
     }
 
+
     /* =====================================================
-    BREVO
+       BREVO
     ===================================================== */
 
     function loadBrevo() {
@@ -955,10 +899,6 @@
             return;
         }
 
-        /*
-        Evita di caricare il modulo più volte.
-        */
-
         if (
             document.getElementById(
                 "spisotti-consent-brevo-real"
@@ -966,11 +906,6 @@
         ) {
             return;
         }
-
-        /*
-            Carica il CSS di Brevo
-            solo dopo il consenso.
-        */
 
         if (
             !document.getElementById(
@@ -996,35 +931,17 @@
 
         }
 
-        /*
-        Crea il contenitore del modulo reale.
-        */
-
         const realModule =
             document.createElement("div");
 
         realModule.id =
             "spisotti-consent-brevo-real";
 
-        /*
-        Copia il contenuto del template.
-        */
-
         realModule.appendChild(
             template.content.cloneNode(true)
         );
 
-        /*
-        Inserisce il modulo reale
-        subito dopo il facsimile.
-        */
-
         if (fakeModule) {
-
-            /*
-                Sostituisce il facsimile con
-                il modulo Brevo reale.
-            */
 
             fakeModule.replaceWith(
                 realModule
@@ -1038,11 +955,6 @@
             );
 
         }
-
-        /*
-            Carica lo script principale di Brevo
-            solo dopo il consenso.
-        */
 
         if (
             !document.getElementById(
@@ -1064,11 +976,6 @@
             );
 
         }
-
-        /*
-            Carica Google reCAPTCHA
-            solo dopo il consenso a Brevo.
-        */
 
         if (
             !document.getElementById(
@@ -1113,20 +1020,9 @@
                 "spisotti-consent-brevo-template"
             );
 
-        /*
-        Se questa pagina non contiene
-        un modulo Brevo, non fare nulla.
-        */
-
         if (!fakeModule || !template) {
             return;
         }
-
-        /*
-        Se Brevo è già stato autorizzato
-        in precedenza, mostra subito
-        il modulo reale.
-        */
 
         if (hasConsent("brevo")) {
 
@@ -1134,11 +1030,6 @@
             return;
 
         }
-
-        /*
-        Altrimenti collega il pulsante
-        "Consenti e visualizza".
-        */
 
         const allowButton =
             fakeModule.querySelector(
@@ -1164,6 +1055,7 @@
         );
 
     }
+
 
     /* =====================================================
        GENERAZIONE ELENCO SERVIZI
@@ -1256,23 +1148,12 @@
         forcePreferences = false
     ) {
 
-        /*
-           Nessun servizio configurato:
-           nessun pannello necessario.
-        */
-
         if (
             ACTIVE_SERVICES.length === 0
         ) {
             return;
         }
 
-
-        /*
-           Se non stiamo aprendo manualmente le preferenze
-           e tutte le scelte sono già state effettuate,
-           non mostrare nulla.
-        */
 
         if (
             !forcePreferences &&
@@ -1281,10 +1162,6 @@
             return;
         }
 
-
-        /*
-           Evita pannelli duplicati.
-        */
 
         removeConsentPanel();
 
@@ -1584,9 +1461,9 @@
 
 
                     checkbox.checked =
-                        getServiceConsent(
+                        hasConsent(
                             service
-                        ) === true;
+                        );
 
                 }
             );
@@ -1672,11 +1549,6 @@
                         consent
                     );
 
-
-                    /*
-                        Attiva subito Brevo se è stato
-                        autorizzato nelle preferenze.
-                    */
 
                     if (
                         consent.brevo === true &&
