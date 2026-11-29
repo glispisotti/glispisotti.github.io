@@ -199,8 +199,6 @@ Il regalo originale è rimasto.
 
 **Solo che, nel frattempo, ho deciso di farlo anche a tutti gli altri.**
 
-Inserire il collegamento al calendario quando disponibile.
-
 <a
   class="button"
   href="https://fuoriquaderno.github.io/calendario-avvento-bologna/"
