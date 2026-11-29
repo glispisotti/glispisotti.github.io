@@ -27,16 +27,6 @@ Non volevo realizzare una semplice raccolta di schede informative, ma qualcosa c
 
 Così è nato il calendario dell'Avvento del GIAPP.
 
-## Ventiquattro giorni, ventiquattro scoperte
-
-L'idea di partenza era semplice: dedicare ogni giorno dell'Avvento a un'area naturale diversa.
-
-Un modo per far conoscere luoghi che spesso si trovano a pochi chilometri da casa, ma dei quali magari non si conosce nemmeno l'esistenza.
-
-Ogni casella diventa quindi una piccola occasione per scoprire un ambiente, una specie animale o vegetale, una curiosità o un aspetto particolare del territorio.
-
-E per non trasformare tutto in una lezione di scienze, ho cercato di alternare informazioni e piccoli momenti di gioco.
-
 <div class="cards">
 
   <div class="card">
@@ -52,6 +42,24 @@ E per non trasformare tutto in una lezione di scienze, ho cercato di alternare i
 
 </div>
 
+## Ventiquattro giorni, ventiquattro scoperte
+
+L'idea di partenza era semplice: dedicare ogni giorno dell'Avvento a un'area naturale diversa.
+
+Un modo per far conoscere luoghi che spesso si trovano a pochi chilometri da casa, ma dei quali magari non si conosce nemmeno l'esistenza.
+
+Ogni casella diventa quindi una piccola occasione per scoprire un ambiente, una specie animale o vegetale, una curiosità o un aspetto particolare del territorio.
+
+E per non trasformare tutto in una lezione di scienze, ho cercato di alternare informazioni e piccoli momenti di gioco.
+
+<div class="project" style="max-width: 600px">
+  <img
+    src="{{ '/images/progetti/calendario-avvento-giapp/mappa.png' | relative_url }}"
+    alt="La mappa con le caselle del calendario">
+</div>
+
+
+
 ## Non soltanto leggere
 
 Una delle cose che volevo evitare era il classico calendario nel quale si apre una casella, si legge un testo e si passa oltre. Magari dopo pochi minuti ci si è già dimenticati di quello che si è letto.
@@ -65,6 +73,24 @@ Cercare di riconoscere un canto, rispondere a una domanda o mettere in ordine le
 È il principio della gamification: utilizzare piccoli elementi di gioco per rendere l'esperienza più coinvolgente e favorire l'apprendimento.
 
 L'obiettivo non era mettere alla prova le conoscenze di chi partecipava, ma stimolare la curiosità e fare in modo che, una volta chiusa la casella, rimanesse qualcosa in più di un'informazione letta distrattamente.
+
+<div class="cards">
+
+  <div class="card">
+    <p>Per partecipare si crea un personaggio, a partire da un codice segreto e senza la richiesta di dati personali</p>
+    <img
+    src="{{ '/images/progetti/calendario-avvento-giapp/personaggio.png' | relative_url }}"
+    alt="La mappa con le caselle del calendario">
+  </div>
+
+  <div class="card">
+    <p>Chi vuole, può sfidare amici e parenti creando una lega, con una classifica personalizzata per seguire i progressi</p>
+      <img
+    src="{{ '/images/progetti/calendario-avvento-giapp/lega.png' | relative_url }}"
+    alt="La mappa con le caselle del calendario">
+  </div>
+
+</div>
 
 ## La natura dietro casa
 
