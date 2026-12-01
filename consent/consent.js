@@ -346,10 +346,14 @@
         if (enabled) {
 
             if (SUPABASE_GAME_KEY && gameCode) {
+
+                setConsent("supabase", true);
+
                 localStorage.setItem(
                     SUPABASE_GAME_KEY,
                     gameCode
                 );
+
             }
 
             onSave(gameCode);
