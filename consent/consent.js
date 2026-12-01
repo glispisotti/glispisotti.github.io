@@ -212,7 +212,7 @@
            rimuove subito il codice partita dal localStorage.
         */
 
-        if (consent.supabase !== true) {
+        if (consent.supabase !== false) {
             clearSupabaseGameStorage();
         }
 
